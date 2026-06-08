@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+    <title>Lottu Cadastro</title>
+    <style>
+        :root {
+            --bg: #0d0d1a;
+            --card: #14142b;
+            --border: #252545;
+            --accent: #6c63ff;
+            --accent2: #a855f7;
+            --text: #e2e2f0;
+            --muted: #6b6b8a;
+            --success: #22c55e;
+            --error: #ef4444;
+            --warn: #f59e0b;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 20px 16px 40px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 24px;
+            padding-top: 12px;
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header p {
+            color: var(--muted);
+            font-size: 0.8rem;
+            margin-top: 3px;
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 20px;
+            max-width: 420px;
+            margin: 0 auto 12px;
+        }
+
+        .section-title {
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--muted);
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .field { margin-bottom: 12px; }
+
+        label {
+            display: block;
+            font-size: 0.78rem;
+            color: var(--muted);
+            margin-bottom: 5px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        input, select {
+            width: 100%;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px 14px;
+            color: var(--text);
+            font-size: 0.95rem;
+            outline: none;
+            transition: border-color 0.2s;
+            -webkit-appearance: none;
+        }
+
+        input:focus, select:focus { border-color: var(--accent); }
+        input::placeholder { color: var(--muted); }
+
+        select option { background: var(--card); }
+
+        .btn {
+            width: 100%;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            padding: 14px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 4px;
+            transition: opacity 0.2s, transform 0.1s;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .btn:active { transform: scale(0.98); }
+        .btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+        .btn-sm {
+            padding: 11px 14px;
+            font-size: 0.88rem;
+        }
+
+        .divider {
+            height: 1px;
+            background: var(--border);
+            margin: 14px 0;
+        }
+
+        .log {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px 14px;
+            margin-top: 12px;
+            font-size: 0.83rem;
+            line-height: 1.7;
+            display: none;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .log.visible { display: block; }
+
+        .log .line {
+            display: flex;
+            gap: 8px;
+            align-items: flex-start;
+        }
+
+        .log .line.info  { color: #60a5fa; }
+        .log .line.ok    { color: var(--success); }
+        .log .line.err   { color: var(--error); }
+        .log .line.warn  { color: var(--warn); }
+
+        .icon { flex-shrink: 0; width: 14px; font-style: normal; }
+
+        .toggle-link {
+            text-align: center;
+            font-size: 0.8rem;
+            color: var(--muted);
+            cursor: pointer;
+            user-select: none;
+            padding: 6px;
+            max-width: 420px;
+            margin: 0 auto 4px;
+            display: block;
+        }
+
+        .toggle-link:hover { color: var(--text); }
+
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1>Lottu Cadastro</h1>
+    <p>lottu-bianquinha.gorjeta.net</p>
+</div>
+
+<!-- Formulário principal -->
+<div class="card">
+    <div class="section-title">Dados da conta</div>
+    <div class="field">
+        <label>Nome</label>
+        <input id="inp-name" type="text" placeholder="Seu nome" autocomplete="off" autocorrect="off" spellcheck="false">
+    </div>
+    <div class="field">
+        <label>CPF</label>
+        <input id="inp-cpf" type="text" placeholder="000.000.000-00" maxlength="14" inputmode="numeric">
+    </div>
+    <button class="btn" id="btn-main" onclick="run()">Cadastrar</button>
+    <div class="log" id="log"></div>
+</div>
+
+<!-- Toggle configurações -->
+<a class="toggle-link" onclick="toggleConfig()">&#9881; Configurações</a>
+
+<!-- Painel de configurações -->
+<div class="card hidden" id="cfg-panel">
+    <div class="section-title">2Captcha</div>
+    <div class="field">
+        <label>API Key</label>
+        <input id="cfg-key" type="text" placeholder="Sua chave 2captcha" autocomplete="off">
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="section-title">Site alvo</div>
+    <div class="field">
+        <label>Subdomínio</label>
+        <input id="cfg-sub" type="text" placeholder="lottu-bianquinha">
+    </div>
+
+    <button class="btn btn-sm" onclick="saveConfig()">Salvar configurações</button>
+</div>
+
+<script>
+// ─── Constantes ────────────────────────────────────────────────────────────────
+const DEFAULT_KEY = 'a88aa8542198b0f0ae56511cb0ea8ea4';
+const DEFAULT_SUB = 'lottu-bianquinha';
+const TURNSTILE_SITEKEY = '0x4AAAAAABrUk6T-ECFAP_xA';
+
+// CORS proxy público — necessário pois o browser bloqueia chamadas cross-origin
+const CORS_PROXY = 'https://corsproxy.io/?url=';
+
+// ─── Config ────────────────────────────────────────────────────────────────────
+function getCfg() {
+    return {
+        key: localStorage.getItem('lk') || DEFAULT_KEY,
+        sub: localStorage.getItem('ls') || DEFAULT_SUB,
+    };
+}
+
+function saveConfig() {
+    const key = document.getElementById('cfg-key').value.trim();
+    const sub = document.getElementById('cfg-sub').value.trim();
+    if (key) localStorage.setItem('lk', key);
+    if (sub) localStorage.setItem('ls', sub);
+    log('ok', 'Configurações salvas');
+}
+
+function toggleConfig() {
+    const p = document.getElementById('cfg-panel');
+    const cfg = getCfg();
+    document.getElementById('cfg-key').value = cfg.key;
+    document.getElementById('cfg-sub').value = cfg.sub;
+    p.classList.toggle('hidden');
+}
+
+// ─── Log ───────────────────────────────────────────────────────────────────────
+const ICONS = { info: '›', ok: '✓', err: '✗', warn: '!' };
+
+function log(type, msg) {
+    const el = document.getElementById('log');
+    el.classList.add('visible');
+    const line = document.createElement('div');
+    line.className = `line ${type}`;
+    line.innerHTML = `<i class="icon">${ICONS[type]}</i><span>${msg}</span>`;
+    el.appendChild(line);
+    el.scrollTop = el.scrollHeight;
+}
+
+function clearLog() {
+    const el = document.getElementById('log');
+    el.innerHTML = '';
+    el.classList.remove('visible');
+}
+
+// ─── CPF mask ──────────────────────────────────────────────────────────────────
+document.getElementById('inp-cpf').addEventListener('input', function () {
+    let v = this.value.replace(/\D/g, '').slice(0, 11);
+    if (v.length > 9)      v = v.replace(/(\d{3})(\d{3})(\d{3})(\d{1,2})/, '$1.$2.$3-$4');
+    else if (v.length > 6) v = v.replace(/(\d{3})(\d{3})(\d{1,3})/, '$1.$2.$3');
+    else if (v.length > 3) v = v.replace(/(\d{3})(\d{1,3})/, '$1.$2');
+    this.value = v;
+});
+
+// ─── Helpers ───────────────────────────────────────────────────────────────────
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+function px(url) {
+    return CORS_PROXY + encodeURIComponent(url);
+}
+
+// ─── Passo 1: Buscar tokens da página ─────────────────────────────────────────
+async function fetchTokens(sub) {
+    log('info', 'Buscando tokens da página...');
+    const base = `https://${sub}.gorjeta.net`;
+
+    let csrf = null;
+    let pageToken = null;
+
+    try {
+        const res = await fetch(px(`${base}/publico`), {
+            headers: { 'x-requested-with': 'XMLHttpRequest' }
+        });
+        const html = await res.text();
+
+        // Tentar CSRF no HTML (script vars, meta tags, hidden fields)
+        const csrfPatterns = [
+            /csrf['"]\s*[:=,]\s*['"`]([a-f0-9]{64})['"` ]/i,
+            /name=["']csrf[^"']*["']\s+content=["']([a-f0-9]{64})["']/i,
+            /['"_]csrf['"]\s*:\s*['"`]([a-f0-9]{64})['"`]/i,
+        ];
+        for (const p of csrfPatterns) {
+            const m = html.match(p);
+            if (m) { csrf = m[1]; break; }
+        }
+
+        // Tentar CSRF no header Set-Cookie (alguns proxies expõem como x-set-cookie)
+        if (!csrf) {
+            const sc = res.headers.get('set-cookie') || res.headers.get('x-set-cookie') || '';
+            const m = sc.match(/csrf=([a-f0-9]{64})/i);
+            if (m) csrf = m[1];
+        }
+
+        // Tentar page-token (JWT) no HTML
+        const jwtRe = /['"`](eyJ[A-Za-z0-9\-_]{10,}\.[A-Za-z0-9\-_]+\.[A-Za-z0-9\-_]*)['"`]/g;
+        for (const m of html.matchAll(jwtRe)) {
+            try {
+                const pad = m[1].split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+                const pl = JSON.parse(atob(pad + '=='.slice((pad.length % 4) || 4)));
+                if (pl.ip && pl.sub) { pageToken = m[1]; break; }
+            } catch {}
+        }
+    } catch (e) {
+        log('warn', `Falha ao buscar página: ${e.message}`);
+    }
+
+    if (csrf)      log('ok',   'CSRF capturado');
+    else           log('warn', 'CSRF não encontrado na página');
+
+    if (pageToken) log('ok',   'Page-token capturado');
+    else           log('warn', 'Page-token não encontrado na página');
+
+    return { csrf, pageToken, base };
+}
+
+// ─── Passo 2: Resolver Turnstile via 2captcha ─────────────────────────────────
+async function solveTurnstile(key, sub) {
+    log('info', 'Enviando Turnstile para 2captcha...');
+    const pageUrl = `https://${sub}.gorjeta.net/publico`;
+
+    const submitRes = await fetch(
+        `https://2captcha.com/in.php?key=${key}&method=turnstile` +
+        `&sitekey=${encodeURIComponent(TURNSTILE_SITEKEY)}` +
+        `&pageurl=${encodeURIComponent(pageUrl)}&json=1`
+    );
+    const submitJson = await submitRes.json();
+
+    if (submitJson.status !== 1) {
+        throw new Error(`2captcha envio: ${submitJson.request}`);
+    }
+
+    const taskId = submitJson.request;
+    log('info', `Tarefa #${taskId} — aguardando solução...`);
+
+    for (let i = 0; i < 40; i++) {
+        await sleep(4000);
+        const r = await fetch(
+            `https://2captcha.com/res.php?key=${key}&action=get&id=${taskId}&json=1`
+        );
+        const d = await r.json();
+        if (d.status === 1) {
+            log('ok', 'Captcha resolvido!');
+            return d.request;
+        }
+        if (d.request !== 'CAPCHA_NOT_READY') throw new Error(`2captcha: ${d.request}`);
+        log('info', `Aguardando... ${(i + 1) * 4}s`);
+    }
+
+    throw new Error('Timeout: captcha não resolvido em 160s');
+}
+
+// ─── Passo 3: Cadastrar ───────────────────────────────────────────────────────
+async function register(name, cpf, tokens, turnstileToken, sub) {
+    log('info', 'Enviando cadastro...');
+
+    const headers = {
+        'accept': '*/*',
+        'content-type': 'application/json',
+        'x-subdomain': sub,
+        'x-turnstile-token': turnstileToken,
+    };
+
+    if (tokens.csrf) {
+        headers['x-csrf'] = tokens.csrf;
+        headers['cookie'] = `csrf=${tokens.csrf}`;
+    }
+    if (tokens.pageToken) {
+        headers['x-page-token'] = tokens.pageToken;
+    }
+
+    const res = await fetch(px(`${tokens.base}/api/public/register`), {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ name, credential: cpf }),
+    });
+
+    let data;
+    try { data = await res.json(); }
+    catch { data = { raw: await res.text() }; }
+
+    return { status: res.status, data };
+}
+
+// ─── Main ─────────────────────────────────────────────────────────────────────
+async function run() {
+    const name = document.getElementById('inp-name').value.trim();
+    const cpf  = document.getElementById('inp-cpf').value.trim();
+    const cfg  = getCfg();
+
+    if (!name) { clearLog(); log('err', 'Preencha o nome'); return; }
+    if (cpf.replace(/\D/g, '').length !== 11) { clearLog(); log('err', 'CPF inválido'); return; }
+    if (!cfg.key) { clearLog(); log('err', 'Configure a API key do 2captcha'); return; }
+
+    clearLog();
+
+    const btn = document.getElementById('btn-main');
+    btn.disabled = true;
+    btn.textContent = 'Processando...';
+
+    try {
+        const tokens         = await fetchTokens(cfg.sub);
+        const turnstileToken = await solveTurnstile(cfg.key, cfg.sub);
+        const result         = await register(name, cpf, tokens, turnstileToken, cfg.sub);
+
+        if (result.status >= 200 && result.status < 300) {
+            log('ok', `Cadastro realizado com sucesso! (${result.status})`);
+            if (result.data?.message) log('ok', result.data.message);
+        } else {
+            log('err', `Erro HTTP ${result.status}`);
+            const msg = result.data?.message || result.data?.error || JSON.stringify(result.data);
+            log('err', msg);
+        }
+    } catch (e) {
+        log('err', e.message);
+    } finally {
+        btn.disabled = false;
+        btn.textContent = 'Cadastrar';
+    }
+}
+</script>
+</body>
+</html>
